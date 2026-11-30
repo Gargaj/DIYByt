@@ -11,6 +11,11 @@
 #include "lwip/apps/sntp.h"
 #include "lwip/netif.h"
 
+#include "fonts/gobold-thin_20.h"
+#include "fonts/gobold-thin_10.h"
+#include "fonts/retro-computer_7.h"
+
+#include "gfx.h"
 #include "gfx-util.h"
 
 time_t current_time_sec = 0;
@@ -37,13 +42,21 @@ void clock_update()
 
 void clock_draw( unsigned int * vscr )
 {
-  time_t time_sec = to_ms_64_since_boot( get_absolute_time() ) / 1000;
+  const uint64_t time_msec = to_ms_64_since_boot( get_absolute_time() );
+  time_t time_sec = time_msec / 1000;
   time_sec += current_time_sec;
 
   struct tm ltime;
   pico_localtime_r( &time_sec, &ltime );
 
-  font8x8_drawstring( vscr, CP852_font, 0, 0, clock_synced ? 0xFF4488FF : 0xFFFFFFFF, "%02d:%02d:%02d", ltime.tm_hour, ltime.tm_min, ltime.tm_sec );
-  font8x8_drawstring( vscr, CP852_font, 0, 8, clock_synced ? 0xFF4488FF : 0xFFFFFFFF, "%d", ltime.tm_year + 1900 );
-  font8x8_drawstring( vscr, CP852_font, 0, 16, clock_synced ? 0xFF4488FF : 0xFFFFFFFF, "%02d/%02d", ltime.tm_mon + 1, ltime.tm_mday );
+  char s[ 16 ];
+  snprintf( s, 16, "% 2d%c%02d", ltime.tm_hour, ( time_msec % 1000 ) < 500 ? ' ' : ':', ltime.tm_min );
+  int w = font_getwidth( &gobold_thin_20, s );
+  font_drawstring   ( vscr, &gobold_thin_20, 50 - w,  0, GFX_RGB( 0x0d, 0xb4, 0xf2 ), s );
+  font_drawstringfmt( vscr, &gobold_thin_10, 50    , 12, GFX_RGB( 0xed, 0xa8, 0x14 ), "%02d", ltime.tm_sec );
+
+  static const char * month_names[] = { "JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC" };
+  snprintf( s, 16, "%04d %3s %02d", ltime.tm_year + 1900, month_names[ ltime.tm_mon ], ltime.tm_mday );
+  w = font_getwidth( &retro_computer_7, s );
+  font_drawstring( vscr, &retro_computer_7, ( SCRX - w ) / 2, 22, GFX_RGB( 0x44, 0x44, 0x44 ), s );
 }

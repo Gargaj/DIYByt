@@ -43,6 +43,17 @@ void clock_update()
 void clock_draw( unsigned int * vscr )
 {
   const uint64_t time_msec = to_ms_64_since_boot( get_absolute_time() );
+  if ( !clock_synced )
+  {
+    char s[] = "SYNCING   ";
+    s[ 7 ] = ( ( time_msec % 1000 ) > 250 ) ? '.' : ' ';
+    s[ 8 ] = ( ( time_msec % 1000 ) > 500 ) ? '.' : ' ';
+    s[ 9 ] = ( ( time_msec % 1000 ) > 750 ) ? '.' : ' ';
+    int w = font_getwidth( &retro_computer_7, s );
+    font_drawstring( vscr, &retro_computer_7, ( SCRX - w ) / 2, ( SCRY - 8 ) / 2, GFX_RGB( 0xff, 0x00, 0x00 ), s );
+    return;
+  }
+
   time_t time_sec = time_msec / 1000;
   time_sec += current_time_sec;
 

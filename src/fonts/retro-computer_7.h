@@ -134,7 +134,7 @@ const unsigned char retro_computer_7_bitmap[] = {
 const FONT_CHARACTER retro_computer_7_characters[] = {
   /*  C    X    Y    W    H   XO   YO   XA */
   {  32,  62,   6,   1,   1,   0,   0,   2, },
-  {  44,  60,   6,   1,   1,   0,   7,   2, },
+  {  46,  60,   6,   1,   1,   0,   7,   2, },
   {  48,  12,   0,   5,   5,   0,   3,   6, },
   {  49,  60,   0,   2,   5,   0,   3,   3, },
   {  50,  24,   0,   5,   5,   0,   3,   6, },

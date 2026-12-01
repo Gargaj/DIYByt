@@ -21,7 +21,7 @@ foreach($files as $f)
   $tga = file_get_contents($tgaFile);
   $tga = substr($tga, 18, $bitmapWidth * $bitmapHeight);
 
-  $outFile = $name . ".h";
+  $outFile = "../src/fonts/" . $name . ".h";
 
   $data = "#include \"font.h\"\r\n";
   $data .= "\r\n";

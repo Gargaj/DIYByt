@@ -39,9 +39,9 @@
 
 #define HUB75_ALLBITS_MASK 0x3FFF
 
-const unsigned char kBrightness = 64;
-const char kCycles = 4;
-const int kStartingCycleTimeInUs = 5;
+#define BRIGHTNESS 64
+#define CYCLES 4
+#define CYCLETIME_US 5
 
 // See https://docs.waveshare.com/LED
 void gfx_init()
@@ -54,32 +54,53 @@ void gfx_init()
   gpio_put( HUB75_PIN_OE, 1 );
 }
 
+unsigned char blit_buffer[ SCRX * SCRY / 2 * CYCLES ]; 
+
 void gfx_blit( unsigned int * vscr )
 {
   unsigned int * v1 = &vscr[ 0 ];
   unsigned int * v2 = &vscr[ SCRY * SCRX / 2 ];
+  unsigned char * dst = blit_buffer;
+
   for ( int y = 0; y < SCRY / 2; y++ )
   {
-    int cycleShift = 8 - kCycles;
-    for ( int c = 0; c < kCycles; c++ )
+    int cycleShift = 8 - CYCLES;
+    for ( int c = 0; c < CYCLES; c++ )
     {
-      gpio_put( HUB75_PIN_OE, 1 );
-      gpio_put_masked( HUB75_ABCDE_MASK, ( y & 0x1F ) << HUB75_PIN_A );
-
       unsigned char * d1 = (unsigned char *)v1;
       unsigned char * d2 = (unsigned char *)v2;
       for ( int x = 0; x < SCRX; x++ )
       {
         unsigned short c = 0;
-        c |= ( ( ( (*d1++ * kBrightness) >> 8 ) >> cycleShift ) & 1 ) ? HUB75_PIN_R1_MASK : 0;
-        c |= ( ( ( (*d1++ * kBrightness) >> 8 ) >> cycleShift ) & 1 ) ? HUB75_PIN_G1_MASK : 0;
-        c |= ( ( ( (*d1++ * kBrightness) >> 8 ) >> cycleShift ) & 1 ) ? HUB75_PIN_B1_MASK : 0;
-        c |= ( ( ( (*d2++ * kBrightness) >> 8 ) >> cycleShift ) & 1 ) ? HUB75_PIN_R2_MASK : 0;
-        c |= ( ( ( (*d2++ * kBrightness) >> 8 ) >> cycleShift ) & 1 ) ? HUB75_PIN_G2_MASK : 0;
-        c |= ( ( ( (*d2++ * kBrightness) >> 8 ) >> cycleShift ) & 1 ) ? HUB75_PIN_B2_MASK : 0;
+        c |= ( ( ( (*d1++ * BRIGHTNESS) >> 8 ) >> cycleShift ) & 1 ) ? HUB75_PIN_R1_MASK : 0;
+        c |= ( ( ( (*d1++ * BRIGHTNESS) >> 8 ) >> cycleShift ) & 1 ) ? HUB75_PIN_G1_MASK : 0;
+        c |= ( ( ( (*d1++ * BRIGHTNESS) >> 8 ) >> cycleShift ) & 1 ) ? HUB75_PIN_B1_MASK : 0;
+        c |= ( ( ( (*d2++ * BRIGHTNESS) >> 8 ) >> cycleShift ) & 1 ) ? HUB75_PIN_R2_MASK : 0;
+        c |= ( ( ( (*d2++ * BRIGHTNESS) >> 8 ) >> cycleShift ) & 1 ) ? HUB75_PIN_G2_MASK : 0;
+        c |= ( ( ( (*d2++ * BRIGHTNESS) >> 8 ) >> cycleShift ) & 1 ) ? HUB75_PIN_B2_MASK : 0;
         d1++;
         d2++;
-        gpio_put_masked( HUB75_RGB1_MASK | HUB75_RGB2_MASK, c );
+        *dst++ = c;
+      }
+
+      cycleShift++;
+    }
+
+    v1 += SCRX;
+    v2 += SCRX;
+  }
+
+  dst = blit_buffer;
+  for ( int y = 0; y < SCRY / 2; y++ )
+  {
+    int cycleShift = 8 - CYCLES;
+    for ( int c = 0; c < CYCLES; c++ )
+    {
+      gpio_put( HUB75_PIN_OE, 1 );
+      gpio_put_masked( HUB75_ABCDE_MASK, ( y & 0x1F ) << HUB75_PIN_A );
+      for ( int x = 0; x < SCRX; x++ )
+      {
+        gpio_put_masked( HUB75_RGB1_MASK | HUB75_RGB2_MASK, *dst++ );
 
         gpio_put( HUB75_PIN_CLK, 1 );
         gpio_put( HUB75_PIN_CLK, 0 );
@@ -89,13 +110,8 @@ void gfx_blit( unsigned int * vscr )
       gpio_put( HUB75_PIN_LAT, 0 );
 
       gpio_put( HUB75_PIN_OE, 0 );
-      sleep_us( kStartingCycleTimeInUs << c );
+      sleep_us( CYCLETIME_US << c );
       gpio_put( HUB75_PIN_OE, 1 );
-
-      cycleShift++;
     }
-
-    v1 += SCRX;
-    v2 += SCRX;
   }
 }

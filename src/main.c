@@ -38,12 +38,26 @@ int main()
 
     if ( get_wlan_status() != WLAN_CONNECTED )
     {
-      unsigned int color = get_wlan_status() == WLAN_CONNECTING ? GFX_RGB( 255, 255, 0 ) : GFX_RGB( 255, 0, 0 );
-      for ( int y = 0; y < 4; y++ )
+      static const char no_wifi_icon[] =
       {
-        for ( int x = 0; x < 4; x++ )
+        1,1,1,1,1,1,1,1,1,1,
+        1,0,0,0,0,0,0,0,0,1,
+        1,0,0,1,1,1,1,0,0,1,
+        1,0,1,0,0,0,0,1,0,1,
+        1,0,0,0,1,1,0,0,0,1,
+        1,0,0,1,0,0,1,0,0,1,
+        1,0,0,0,0,0,0,0,0,1,
+        1,0,0,0,1,1,0,0,0,1,
+        1,0,0,0,0,0,0,0,0,1,
+        1,1,1,1,1,1,1,1,1,1,
+      };
+
+      unsigned int color = get_wlan_status() == WLAN_CONNECTING ? GFX_RGB( 255, 127, 0 ) : GFX_RGB( 255, 0, 0 );
+      for ( int y = 0; y < 10; y++ )
+      {
+        for ( int x = 0; x < 10; x++ )
         {
-          vscr[ x + SCRX - 8 + ( y + SCRY - 8 ) * SCRX ] = GFX_RGB( 255, 0, 0 );
+          vscr[ x + SCRX - 15 + ( y + 3 ) * SCRX ] = no_wifi_icon[ x + y * 10 ] ? color : 0;
         }
       }
     }

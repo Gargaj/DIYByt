@@ -76,7 +76,7 @@ const FONT_CHARACTER * font_drawchar( unsigned int * vscr, const FONT * font, in
         for ( int x = 0; x < character->width; x++ )
         {
           unsigned char v = font->bitmap[ character->x + x + ( character->y + y ) * font->width ];
-          unsigned char * dstptr = (unsigned char *)&vscr[ ox + x + ( oy + y + character->yoffset ) * SCRX ];
+          unsigned char * dstptr = (unsigned char *)&vscr[ ox + x + character->xoffset + ( oy + y + character->yoffset ) * SCRX ];
           dstptr[ 0 ] = ( colorptr[ 0 ] * v ) >> 8;
           dstptr[ 1 ] = ( colorptr[ 1 ] * v ) >> 8;
           dstptr[ 2 ] = ( colorptr[ 2 ] * v ) >> 8;
